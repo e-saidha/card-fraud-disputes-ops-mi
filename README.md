@@ -18,7 +18,7 @@ This project builds that end to end and asks one improvement question: *with the
 | Area | Result | Data |
 |---|---|---|
 | Detection | **8,606 alerts** (23.6/day) on 1.72M transactions; **5.8% hit rate**; **93.0%** of fraud cards caught (227/244) | REAL |
-| Rule tuning | Scoring rules instead of "any rule alerts" cut alert volume **80%** (53,552 → 10,886 in 2018) while still catching **255 of 262** fraud cards | REAL |
+| Rule tuning | Scoring rules instead of "any rule alerts" cut alert volume **80%** (53,552 → 10,886 in 2018) while still catching **255 of 269** fraud cards (262 with no scoring) | REAL |
 | Rule governance | R07 odd-hour rule: **0% hit rate** in both years → candidate to retire; R05 high-value CNP: 0.1% | REAL |
 | Fraud outcome | **$135k** of fraud attempts prevented by card blocks vs **$30.6k** lost before the block (**3.72 bps** of $82.2m spend); **85.8%** of fraud $ detected by the bank before the customer reported it | REAL txns, SIMULATED timing |
 | Operations | Current roster closes **62.8%** of alerts within the 8h SLA; risk-prioritised queue → **74.6%**, median wait on genuine fraud **1.6h → 0.5h (−68%)** at zero cost | SIMULATED |

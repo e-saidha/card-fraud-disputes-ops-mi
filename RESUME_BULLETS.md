@@ -5,7 +5,7 @@
 Every number comes from the repo outputs; sources are in [metrics_sheet.md](metrics_sheet.md). "(simulated)" marks numbers that depend on the simulated operations layer.
 
 ## Version A — Fraud & Dispute Analyst (USCB Operations)
-- Built a fraud-monitoring rule engine in BigQuery SQL (7 rules: velocity, spend spikes, new geography/MCC, card-not-present) over 5.2M card transactions; tuning cut alert volume 80% while catching 255 of 262 fraud cards.
+- Built a fraud-monitoring rule engine in BigQuery SQL (7 rules: velocity, spend spikes, new geography/MCC, card-not-present) over 5.2M card transactions; tuning cut alert volume 80% while still catching 255 of 269 fraud cards (95%).
 - Modelled alert-to-case and dispute workflows against Reg Z / Reg E deadlines (verified on CFPB source) and tracked fraud-ops KPIs: hit rate, fraud loss in bps, SLA, backlog ageing, recoveries vs write-offs.
 - Showed that prioritising the case queue by expected loss lifts 8-hour SLA from 63% to 75% at zero cost and cuts the wait on genuine fraud by 68% (simulated); sized the shift coverage needed to reach 95%.
 - Flagged a detection rule with a 0% hit rate in both years for retirement, and documented the fraud-catch vs false-positive trade-off across 4 tuning configurations.
@@ -18,7 +18,7 @@ Every number comes from the repo outputs; sources are in [metrics_sheet.md](metr
 
 ## Version C — Combined
 - Built an end-to-end fraud and disputes MI system on a BigQuery warehouse (SQL, Python): 5.2M card transactions → rule-based alerts → cases → disputes tracked against Reg Z / Reg E deadlines.
-- Tuned 7 fraud-detection rules on one year and validated on the next: 80% fewer alerts while catching 255 of 262 fraud cards (93% of fraud cards out of sample).
+- Tuned 7 fraud-detection rules on one year and validated on the next: 80% fewer alerts while still catching 255 of 269 fraud cards (93% of fraud cards out of sample).
 - Automated a weekly MI pack and dashboard behind 13 data controls with DRAFT → CHECKED → APPROVED sign-off that blocks publishing on failure; 23 headline metrics independently re-verified.
 - Ran a Lean queue analysis: risk-based case prioritisation lifts 8-hour SLA from 63% to 75% and cuts the wait on genuine fraud by 68% at zero cost (simulated); sized analyst coverage for 95%.
 

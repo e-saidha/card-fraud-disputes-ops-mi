@@ -5,7 +5,7 @@
 | 1 | 5.2M card transactions | 5,168,913 | Rows kept from the 24,386,900-row Kaggle file for 2017-01-01..2019-12-31 | `data/profile/source_profile.json` (`slice_rows`); control C01; `docs/verification.md` | Real (synthetic dataset) |
 | 2 | 7 detection rules | R01–R07 | Rule SQL | `sql/core/02_core_alerts.sql`, `config.yaml > rules` | Real |
 | 3 | Alert volume cut 80% | 53,552 → 10,886 (−79.7%) | 2018 tuning year: "any rule alerts" (v0) vs scored threshold 50 (v1), pandas reference implementation | `docs/rule_tuning.md`, `outputs/tableau/rule_tuning.csv` | Real |
-| 4 | 255 of 262 fraud cards caught | 255/269 (v1) vs 262/269 (v0) in 2018 | Fraud cards with ≥ 1 true-positive alert | `docs/rule_tuning.md` | Real |
+| 4 | 255 of 269 fraud cards caught (95%) | 255/269 = 94.8% (v1) vs 262/269 (v0) in 2018 | Fraud cards with ≥ 1 true-positive alert | `docs/rule_tuning.md` | Real |
 | 5 | 93% of fraud cards out of sample | 227/244 = 93.0% (2019) | Same metric on the 2019 holdout | `docs/rule_tuning.md` (2019 table) | Real |
 | 6 | 4 tuning configurations | v0–v3 | Tuning study | `src/tuning.py`, `docs/rule_tuning.md` | Real |
 | 7 | Rule with 0% hit rate in both years | R07_ODD_HOUR: 0/46 (2018), 0/46 (2019) | True positives / alerts by primary rule | `fraud_ops_mart.mart_rule_performance`; dashboard tab 2 | Real |
@@ -20,4 +20,4 @@
 | 16 | Fraud loss 3.72 bps; $30.6k lost vs $135k prevented; 85.8% bank-detected (README, dashboard) | calendar 2019: $30,581.50 / $135,173.36 / $82,191,434.59 spend | `core_fraud_outcomes` + `core_transactions`; fraud txns real, block timing simulated | `docs/verification.md` | Real txns / **simulated timing** |
 | 17 | 98.4% regulated disputes within deadline (README, dashboard) | calendar 2019: 0.9839 | `mart_dispute_detail` where regulatory_clock != INTERNAL | `docs/verification.md` | **Simulated** |
 
-Rounding used on the resume: 62.8% → "63%", 74.6% → "75%", 79.7% → "80%".
+Rounding used on the resume: 62.8% → "63%", 74.6% → "75%", 79.7% → "80%", 94.8% → "95%".
