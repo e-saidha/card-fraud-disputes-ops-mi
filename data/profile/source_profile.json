@@ -1,0 +1,58 @@
+{
+  "source_file": "credit_card_transactions-ibm_v2.csv",
+  "source_rows_full_file": 24386900,
+  "slice_start": "2017-01-01",
+  "slice_end": "2019-12-31",
+  "slice_rows": 5168913,
+  "slice_min_date": "2017-01-01",
+  "slice_max_date": "2019-12-31",
+  "slice_users": 1598,
+  "slice_cards": 4236,
+  "fraud_rows": 4833,
+  "fraud_rate_bps": 9.35,
+  "amount_sum": 221298744.15,
+  "amount_sum_positive": 246853211.28,
+  "refund_rows": 248979,
+  "fraud_amount_sum": 385662.4,
+  "nulls": {
+    "src_row_id": 0,
+    "user": 0,
+    "card": 0,
+    "year": 0,
+    "month": 0,
+    "day": 0,
+    "time": 0,
+    "amount": 0,
+    "use_chip": 0,
+    "merchant_name": 0,
+    "merchant_city": 0,
+    "merchant_state": 645715,
+    "zip": 682101,
+    "mcc": 0,
+    "errors": 5087070,
+    "is_fraud": 0
+  },
+  "rows_by_year": {
+    "2017": 1723360,
+    "2018": 1721615,
+    "2019": 1723938
+  },
+  "fraud_by_year": {
+    "2017": 255,
+    "2018": 2491,
+    "2019": 2087
+  },
+  "channel_mix": {
+    "Chip Transaction": 3650480,
+    "Swipe Transaction": 877190,
+    "Online Transaction": 641243
+  },
+  "rows_with_errors": 81843,
+  "cards_rows": 6146,
+  "card_type_mix": {
+    "Debit": 3511,
+    "Credit": 2057,
+    "Debit (Prepaid)": 578
+  },
+  "users_rows": 2000
+}
