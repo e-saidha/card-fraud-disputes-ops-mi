@@ -1,0 +1,15 @@
+roster,discipline,alerts,pct_within_sla,sla_breaches,confirmed_fraud_pct_within_sla,median_wait_h,p95_wait_h,confirmed_fraud_median_wait_h,preventable_loss_usd,preventable_loss_txns,total_fraud_loss_usd,analyst_shifts_per_week,fte,mean_utilisation_pct
+"R0 current (early 1/1, late 1/0)",FIFO,8606,62.8,3205,75.9,5.94,23.2,1.58,5676.3,90,30581.5,12,2.4,85.8
+"R0 current (early 1/1, late 1/0)",RISK,8606,74.6,2184,78.6,1.35,34.5,0.51,5387.76,86,30662.9,12,2.4,85.7
+R1 + weekend late shift,FIFO,8606,89.9,873,94.9,1.27,8.9,0.52,4512.25,66,28978.68,14,2.8,68.6
+R1 + weekend late shift,RISK,8606,88.6,984,90.8,0.48,10.5,0.32,4890.1,68,29356.53,14,2.8,68.6
+R2 + 2nd weekday early analyst,FIFO,8606,94.6,462,100.0,0.27,7.7,0.0,3816.28,44,28282.71,19,3.8,51.5
+R2 + 2nd weekday early analyst,RISK,8606,93.1,598,99.5,0.17,8.3,0.0,3980.5,45,28446.93,19,3.8,51.5
+"R3 2 per shift weekdays, 1 weekends",FIFO,8606,96.2,326,100.0,0.0,7.4,0.0,3806.6,43,28273.03,24,4.8,43.0
+"R3 2 per shift weekdays, 1 weekends",RISK,8606,94.4,478,100.0,0.0,7.8,0.0,3802.94,42,28269.37,24,4.8,43.0
+R4 R1 + night shift 23-07 (1/1),FIFO,8606,100.0,3,99.5,0.0,2.0,0.28,3836.35,48,28302.78,21,4.2,45.8
+R4 R1 + night shift 23-07 (1/1),RISK,8606,99.5,42,99.5,0.0,1.7,0.16,4263.51,55,28729.94,21,4.2,45.8
+R5 R2 + night shift 23-07 (1/1),FIFO,8606,100.0,0,100.0,0.0,1.2,0.0,3729.56,41,28195.99,26,5.2,37.2
+R5 R2 + night shift 23-07 (1/1),RISK,8606,99.8,18,100.0,0.0,1.2,0.0,3729.56,41,28195.99,26,5.2,37.2
+R6 2 per shift every day + night (1/1),FIFO,8606,100.0,0,100.0,0.0,0.5,0.0,3729.56,41,28195.99,35,7.0,27.5
+R6 2 per shift every day + night (1/1),RISK,8606,100.0,0,100.0,0.0,0.4,0.0,3729.56,41,28195.99,35,7.0,27.5
