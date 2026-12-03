@@ -14,12 +14,12 @@ Every number comes from the repo outputs; sources are in [metrics_sheet.md](metr
 - Built a BigQuery data warehouse (raw → staging → core → marts) with SQL and Python that rebuilds from scratch with one command, turning 5.2M card transactions into weekly fraud and disputes MI.
 - Automated a weekly Excel MI pack (executive summary, week-over-week movements, RAG, auto-generated commentary) plus Tableau-ready CSV extracts and a 3-page interactive dashboard on GitHub Pages.
 - Designed 13 automated data controls (row/amount reconciliation, 1:1 alert-to-case, orphan/duplicate keys, KPI tie-backs) with a DRAFT → CHECKED → APPROVED sign-off that blocks publishing; proved it with an injected failure.
-- Recomputed all 17 headline metrics independently in pandas (17/17 match BigQuery); ran a Lean queue analysis showing a zero-cost re-prioritisation lifts SLA from 63% to 75% (simulated).
+- Recomputed 23 headline metrics independently in pandas (23/23 match BigQuery); ran a Lean queue analysis showing a zero-cost re-prioritisation lifts SLA from 63% to 75% (simulated).
 
 ## Version C — Combined
 - Built an end-to-end fraud and disputes MI system on a BigQuery warehouse (SQL, Python): 5.2M card transactions → rule-based alerts → cases → disputes tracked against Reg Z / Reg E deadlines.
 - Tuned 7 fraud-detection rules on one year and validated on the next: 80% fewer alerts while catching 255 of 262 fraud cards (93% of fraud cards out of sample).
-- Automated a weekly MI pack and dashboard behind 13 data controls with DRAFT → CHECKED → APPROVED sign-off that blocks publishing on failure; all 17 headline metrics independently re-verified.
+- Automated a weekly MI pack and dashboard behind 13 data controls with DRAFT → CHECKED → APPROVED sign-off that blocks publishing on failure; 23 headline metrics independently re-verified.
 - Ran a Lean queue analysis: risk-based case prioritisation lifts 8-hour SLA from 63% to 75% and cuts the wait on genuine fraud by 68% at zero cost (simulated); sized analyst coverage for 95%.
 
 ## Alternate bullet — use ONLY after you have built the Tableau dashboard

@@ -52,4 +52,4 @@ Two independent checks caught the same defect (C06 linkage, C08 uniqueness). Sta
 3. **Non-deterministic simulation.** Re-running the pipeline changed the dispute counts slightly (715 vs 704), because BigQuery returned the simulation's input rows in a different order, which shifted the seeded random draws. Every simulation input query now has an `ORDER BY`. `python -m src.verify` re-runs the simulation and matches BigQuery exactly.
 
 ## Final verified run
-Full rebuild from empty datasets (`python run_pipeline.py --rebuild --week 2019-26 --sample`): **13/13 PASS**, 3.6 GB processed in BigQuery. Independent recomputation: [verification.md](verification.md) (17/17 match).
+Full rebuild from empty datasets (`python run_pipeline.py --rebuild --week 2019-26 --sample`): **13/13 PASS**, 3.6 GB processed in BigQuery. Independent recomputation: [verification.md](verification.md) (23/23 match).

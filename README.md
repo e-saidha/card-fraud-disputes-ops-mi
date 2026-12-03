@@ -13,19 +13,19 @@ A US consumer card issuer's fraud operations team must (a) **monitor accounts** 
 
 This project builds that end to end and asks one improvement question: *with the same team, does working the queue by expected loss instead of first-in-first-out protect customers better, and what roster reaches a 95% SLA?*
 
-## 2. Key results (reporting year 2019, rules tuned on 2018)
+## 2. Key results (calendar year 2019, rules tuned on 2018)
 
 | Area | Result | Data |
 |---|---|---|
 | Detection | **8,606 alerts** (23.6/day) on 1.72M transactions; **5.8% hit rate**; **93.0%** of fraud cards caught (227/244) | REAL |
 | Rule tuning | Scoring rules instead of "any rule alerts" cut alert volume **80%** (53,552 → 10,886 in 2018) while still catching **255 of 262** fraud cards | REAL |
 | Rule governance | R07 odd-hour rule: **0% hit rate** in both years → candidate to retire; R05 high-value CNP: 0.1% | REAL |
-| Fraud outcome | **$132k** of fraud attempts prevented by card blocks vs **$28.6k** lost before the block (**3.55 bps** of spend; ISO weeks of 2019) | REAL txns, SIMULATED timing |
+| Fraud outcome | **$135k** of fraud attempts prevented by card blocks vs **$30.6k** lost before the block (**3.72 bps** of $82.2m spend); **85.8%** of fraud $ detected by the bank before the customer reported it | REAL txns, SIMULATED timing |
 | Operations | Current roster closes **62.8%** of alerts within the 8h SLA; risk-prioritised queue → **74.6%**, median wait on genuine fraud **1.6h → 0.5h (−68%)** at zero cost | SIMULATED |
 | Capacity | 95% SLA needs **coverage, not headcount**: + weekend late + night shift (21 vs 12 analyst-shifts/week) → ~100% within SLA | SIMULATED |
-| Disputes | **98.6%** of regulated disputes resolved within the Reg Z / Reg E deadline (ISO weeks of 2019) | SIMULATED |
+| Disputes | **98.4%** of regulated disputes resolved within the Reg Z / Reg E deadline | SIMULATED |
 | Controls | **13 automated checks** every run; injected duplicate case caught (C06, C08) and publishing blocked | — |
-| Verification | **17/17 headline numbers** recomputed independently in pandas match BigQuery | — |
+| Verification | **23/23 headline numbers** recomputed independently in pandas match BigQuery | — |
 
 ![Fraud lost vs prevented](docs/img/fraud_weekly.png)
 

@@ -60,6 +60,8 @@ def load() -> dict[str, pd.DataFrame]:
                                        SUM(fraud_amount_in_window) fraud_amount, SUM(analyst_hours) analyst_hours
                                 FROM {mart}.mart_rule_performance WHERE year = {yr} GROUP BY 1 ORDER BY 1""", {"yr": yr}),
         "disputes": bq.query_df("SELECT * FROM {mart}.mart_dispute_detail WHERE EXTRACT(YEAR FROM received_date) = {yr}", {"yr": yr}),
+        "spend": bq.query_df("""SELECT ROUND(SUM(IF(amount > 0, CAST(amount AS FLOAT64), 0)), 2) spend
+                                FROM {core}.core_transactions WHERE EXTRACT(YEAR FROM txn_date) = {yr}""", {"yr": yr}),
         "fraud": bq.query_df("""SELECT detected_by, outcome, COUNT(*) n, SUM(amount) amount, COUNT(DISTINCT card_key) cards
                                 FROM {core}.core_fraud_outcomes WHERE EXTRACT(YEAR FROM txn_ts) = {yr} GROUP BY 1, 2""", {"yr": yr}),
     }
@@ -182,19 +184,21 @@ def figures(d: dict) -> dict[str, go.Figure]:
 
 # --------------------------------------------------------------------------- page
 def _tiles(d: dict) -> list[tuple[str, str, str]]:
-    k = d["kpi"][d["kpi"].week_start.dt.year == d["year"]]
+    """Headline tiles - all on a CALENDAR-year basis (same as README / verification.md)."""
+    r = d["rules"]
     fr = d["fraud"]
+    spend = float(d["spend"].spend.iloc[0])
     bank = fr[fr.detected_by == "BANK"].amount.sum() / fr.amount.sum()
     loss = fr[fr.outcome != "PREVENTED"].amount.sum()
     ds = d["disputes"]
     reg = ds[ds.regulatory_clock != "INTERNAL"]
     q = d["queue"].set_index("discipline")
     return [
-        ("Alerts raised", f"{k.alerts.sum():,.0f}", f"{k.alerts.sum() / 365:.0f}/day, hit rate {k.true_positive_alerts.sum() / k.alerts.sum():.1%}"),
+        ("Alerts raised", f"{r.alerts.sum():,.0f}", f"{r.alerts.sum() / 365:.1f}/day, hit rate {r.tp.sum() / r.alerts.sum():.1%}"),
         ("Fraud $ caught by bank", f"{bank:.1%}", "vs reported first by customer"),
-        ("Gross fraud loss", f"${loss:,.0f}", f"{loss / k.spend.sum() * 1e4:.2f} bps of ${k.spend.sum() / 1e6:,.0f}m spend"),
+        ("Gross fraud loss", f"${loss:,.0f}", f"{loss / spend * 1e4:.2f} bps of ${spend / 1e6:,.1f}m spend"),
         ("Prevented by card block", f"${fr[fr.outcome == 'PREVENTED'].amount.sum():,.0f}", "later fraud on blocked cards"),
-        ("Alerts within 8h SLA", f"{k.cases_created.mul(k.pct_within_sla).sum() / k.cases_created.sum():.1%}",
+        ("Alerts within 8h SLA", f"{q.loc['FIFO', 'pct_within_sla']:.1f}%",
          f"risk-ordered queue: {q.loc['RISK', 'pct_within_sla']:.1f}% (SIMULATED)"),
         ("Regulated disputes on time", f"{reg.within_deadline.mean():.1%}", f"{len(reg):,} on Reg Z / Reg E clock (SIMULATED)"),
     ]
@@ -286,7 +290,7 @@ a{{color:var(--accent)}}
 @media (max-width:600px){{header,main,nav,footer{{padding-left:16px;padding-right:16px}} .tv{{font-size:22px}}}}
 </style></head><body>
 <header><h1>Card Fraud &amp; Disputes Operations MI</h1>
-<p class="sub">Alert-to-resolution analytics for a US consumer card portfolio. Reporting year {year} (rules tuned on 2018).
+<p class="sub">Alert-to-resolution analytics for a US consumer card portfolio. Reporting year {year} (calendar year; rules tuned on 2018). Weekly charts use ISO weeks.
 Transactions, alerts and fraud labels are <b>real synthetic data</b> (IBM TabFormer); analyst operations, claims and dispute handling are
 <span class="badge">SIMULATED</span>. Source: BigQuery marts. <a href="https://github.com/e-saidha/card-fraud-disputes-ops-mi">Code &amp; method on GitHub</a></p></header>
 <nav><button class="on" data-t="t1">1 · Executive summary</button><button data-t="t2">2 · Detection effectiveness</button><button data-t="t3">3 · Operations &amp; disputes</button></nav>

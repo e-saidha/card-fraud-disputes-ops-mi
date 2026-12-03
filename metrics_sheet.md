@@ -15,9 +15,9 @@
 | 11 | Coverage for 95% SLA | 21 vs 12 analyst-shifts/week → 100.0% (FIFO) | Smallest tested roster ≥ 95% (R4: + weekend late + night shift) | `docs/queue_analysis.md`, `outputs/tableau/capacity_scenarios.csv` | **Simulated** |
 | 12 | 13 automated data controls | C01–C13 (12 critical, 1 warning) | `src/controls.py`; results in `fraud_ops_controls.control_log` | `docs/controls.md` | — |
 | 13 | Injected failure caught | C06 + C08 FAIL, status DRAFT, exit 1 | `python run_pipeline.py --week 2019-26 --inject-failure` | `docs/controls.md` | — |
-| 14 | 17/17 metrics independently verified | 17 rows, all YES | `python -m src.verify` | `docs/verification.md` | Mixed (labelled per row) |
+| 14 | 23/23 metrics independently verified | 23 rows, all YES | `python -m src.verify` | `docs/verification.md` | Mixed (labelled per row) |
 | 15 | 3-page dashboard | Executive · Detection · Ops & disputes | `src/dashboard.py` | `docs/index.html`, GitHub Pages | Mixed |
-| 16 | Fraud loss 3.55 bps; $28.6k lost vs $132k prevented (README) | ISO weeks of 2019 | `mart_kpi_weekly` sums; fraud txns real, block timing simulated | `docs/verification.md` | Real txns / **simulated timing** |
-| 17 | 98.6% regulated disputes within deadline (README) | ISO weeks of 2019 | `mart_kpi_weekly.pct_reg_within_deadline` weighted | `docs/verification.md` | **Simulated** |
+| 16 | Fraud loss 3.72 bps; $30.6k lost vs $135k prevented; 85.8% bank-detected (README, dashboard) | calendar 2019: $30,581.50 / $135,173.36 / $82,191,434.59 spend | `core_fraud_outcomes` + `core_transactions`; fraud txns real, block timing simulated | `docs/verification.md` | Real txns / **simulated timing** |
+| 17 | 98.4% regulated disputes within deadline (README, dashboard) | calendar 2019: 0.9839 | `mart_dispute_detail` where regulatory_clock != INTERNAL | `docs/verification.md` | **Simulated** |
 
 Rounding used on the resume: 62.8% → "63%", 74.6% → "75%", 79.7% → "80%".

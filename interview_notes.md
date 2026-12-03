@@ -35,7 +35,7 @@ Yes, and I say so. In TabFormer, 2019 fraud is almost all cross-border, at Itali
 Same alerts and handling times; only the order changes. Risk order means highest amount × the rule's 2018 hit rate first. It lifts SLA from 62.8% to 74.6% and cuts the median wait on genuine fraud from 1.6h to 0.5h. The trade-off is that low-risk alerts wait longer (p95 23h → 35h). An ageing guard didn't help, because under a sustained backlog almost everything is "ageing", so it collapsed back to FIFO. Once capacity is sufficient, FIFO is as good or better: prioritisation is a lever for a constrained team.
 
 **7. Why is preventable loss so small in dollars?**
-The synthetic fraud arrives slowly, about 9 transactions over about 12 days per card, so a block within hours stops most of it whichever queue you use. About $132k of 2019 fraud attempts were "prevented" by blocks against about $29k of loss. I report the dollar difference honestly (about 5%) and lead with SLA and wait time.
+The synthetic fraud arrives slowly, about 9 transactions over about 12 days per card, so a block within hours stops most of it whichever queue you use. About $135k of 2019 fraud attempts were "prevented" by blocks against about $31k of loss. I report the dollar difference honestly (about 5%) and lead with SLA and wait time.
 
 **8. How did you size capacity?**
 I re-ran the year under 7 rosters × 2 queue orders. The binding constraint isn't headcount, it's coverage: no weekend late shift and no night shift. Adding those (21 analyst-shifts a week vs 12) reaches about 100% SLA. A second weekday analyst alone gets to 94.6%. The sensitivity run shows the current setup is near a tipping point: 20% longer handling and the backlog never clears.

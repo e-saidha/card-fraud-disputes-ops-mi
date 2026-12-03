@@ -100,6 +100,31 @@ def main() -> pd.DataFrame:
     add(f"Dispute write-offs $, ISO weeks of {yr}", round(ky.dispute_write_offs.sum(), 2),
         round(dy.write_off_amount.sum(), 2), "simulated", tol=1e-6)
 
+    # ---- CALENDAR-year headline figures (README, dashboard tiles, resume)
+    cal = bq.query_df("""
+        SELECT
+          (SELECT ROUND(SUM(IF(outcome != 'PREVENTED', amount, 0)), 2) FROM {core}.core_fraud_outcomes WHERE EXTRACT(YEAR FROM txn_ts) = {yr}) loss,
+          (SELECT ROUND(SUM(IF(outcome = 'PREVENTED', amount, 0)), 2) FROM {core}.core_fraud_outcomes WHERE EXTRACT(YEAR FROM txn_ts) = {yr}) prevented,
+          (SELECT SAFE_DIVIDE(SUM(IF(detected_by = 'BANK', amount, 0)), SUM(amount)) FROM {core}.core_fraud_outcomes WHERE EXTRACT(YEAR FROM txn_ts) = {yr}) bank_share,
+          (SELECT AVG(IF(within_sla, 1, 0)) FROM {core}.core_cases WHERE EXTRACT(YEAR FROM created_ts) = {yr}) sla,
+          (SELECT AVG(IF(within_deadline, 1, 0)) FROM {mart}.mart_dispute_detail
+             WHERE EXTRACT(YEAR FROM received_date) = {yr} AND regulatory_clock != 'INTERNAL') reg_ok""", {"yr": yr}).iloc[0]
+    fc = fo[fo.txn_ts.dt.year == yr]
+    spend_cal = f[(f.ts.dt.year == yr) & (f.amount > 0)].amount.sum()
+    add(f"Gross fraud loss $, calendar {yr}", float(cal.loss), round(fc[fc.outcome != "PREVENTED"].amount.sum(), 2),
+        "real txns / simulated timing")
+    add(f"Fraud prevented by block $, calendar {yr}", float(cal.prevented),
+        round(fc[fc.outcome == "PREVENTED"].amount.sum(), 2), "real txns / simulated timing")
+    add(f"Fraud loss bps of spend, calendar {yr}", round(float(cal.loss) / float(b.spend) * 1e4, 3),
+        round(fc[fc.outcome != "PREVENTED"].amount.sum() / spend_cal * 1e4, 3), "real / simulated", tol=1e-3)
+    add(f"Fraud $ detected by bank (share), calendar {yr}", round(float(cal.bank_share), 4),
+        round(fc[fc.detected_by == "BANK"].amount.sum() / fc.amount.sum(), 4), "real txns / simulated timing", tol=1e-3)
+    add(f"% alerts within SLA (FIFO), calendar {yr}", round(float(cal.sla), 4),
+        round(c[c.created_ts.dt.year == yr].within_sla.mean(), 4), "simulated", tol=1e-3)
+    dc = d[(d.received_date.dt.year == yr) & (d.regulatory_clock != "INTERNAL")]
+    add(f"% regulated disputes within deadline, calendar {yr}", round(float(cal.reg_ok), 4),
+        round(dc.within_deadline.mean(), 4), "simulated", tol=1e-3)
+
     out = pd.DataFrame(rows)
     for col in ("bigquery", "pandas"):
         out[col] = out[col].map(lambda v: f"{v:,.0f}" if float(v) == int(float(v)) and abs(float(v)) >= 1
