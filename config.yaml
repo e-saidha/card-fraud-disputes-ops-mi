@@ -1,0 +1,115 @@
+# =====================================================================
+# card-fraud-disputes-ops-mi - single source of truth for every parameter
+# Anything marked SIMULATED is an assumption, documented in the README.
+# =====================================================================
+
+gcp:
+  project: null            # null = read from `gcloud config get-value project`
+  location: US
+  datasets:                # one dataset per warehouse layer
+    raw: fraud_ops_raw
+    staging: fraud_ops_staging
+    core: fraud_ops_core
+    mart: fraud_ops_mart
+    controls: fraud_ops_controls
+
+paths:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  profile_file: data/profile/source_profile.json
+  sample_pack_dir: outputs/sample_pack
+  tableau_dir: outputs/tableau
+  runs_dir: outputs/runs
+
+data:
+  kaggle_dataset: ealtman2019/credit-card-transactions
+  files:
+    transactions: credit_card_transactions-ibm_v2.csv
+    cards: sd254_cards.csv
+    users: sd254_users.csv
+  slice_start: 2017-01-01  # 2017 = baseline history only (cardholder norms); no alerts or KPIs
+  slice_end: 2019-12-31    # 2020 is excluded: it has no fraud labels
+  alert_start: 2018-01-01  # rules run from here (needs >=12 months of history before)
+  tuning_year: 2018        # rule thresholds + historical hit rates are set on 2018 ...
+  reporting_year: 2019     # ... and every reported KPI is measured out-of-sample on 2019
+
+# ---------------------------------------------------------------------
+# Detection rules (label-free). Tuned on 2018 only; see docs/rule_tuning.md
+# A transaction alerts when risk_score >= alerting.score_threshold.
+# ---------------------------------------------------------------------
+rules:
+  R01_VELOCITY:     {weight: 20, min_txns_1h: 4}
+  R02_AMOUNT_SPIKE: {weight: 30, min_amount: 200, multiple_of_avg: 3, z_score: 3, min_history_txns: 20}
+  R03_NEW_MCC:      {weight: 25, min_amount: 0}
+  R04_NEW_GEO:      {weight: 30, min_amount: 0}
+  R05_CNP_HIGH:     {weight: 50, min_amount: 500}
+  R06_AUTH_ERRORS:  {weight: 20, min_errors_24h: 1}
+  R07_ODD_HOUR:     {weight: 20, end_hour: 5, min_amount: 50, max_night_share: 0.05}
+  cross_border_bonus: 30     # added when a rule fires on a cross-border transaction
+
+alerting:
+  score_threshold: 50
+  consolidation_hours: 24    # flagged activity within 24h of the previous flag joins the open alert
+  outcome_window_hours: 24   # scoring only: alert is a true positive if the card has a
+                             # fraud-labelled txn in [alert_ts, alert_ts + 24h]
+
+# ---------------------------------------------------------------------
+# SIMULATED operations layer (fixed seed). Every value below is an assumption,
+# justified in README > "Simulated assumptions". Sensitivity: docs/sensitivity.md
+# ---------------------------------------------------------------------
+simulation:
+  seed: 20240917
+  alert_queue:
+    sla_hours: 8                 # alert must be worked within 8 elapsed hours
+    ageing_guard_hours: 2        # RISK_AGEING: alerts within 2h of breach jump the queue
+    productive_share: 0.45       # share of shift time on the alert queue (rest: inbound calls, disputes, admin)
+    shifts:                      # hours local time; analysts on shift
+      early: {start: 7, end: 15, weekday: 1, weekend: 1}
+      late:  {start: 15, end: 23, weekday: 1, weekend: 0}
+    handling_minutes:            # lognormal handling time per worked alert
+      false_positive: {mean: 14, sd: 6}
+      confirmed_fraud: {mean: 30, sd: 10}   # includes customer contact + card block/reissue
+  customer_contact:
+    reach_rate: 0.85             # confirmed-fraud customers reached on first attempt
+  fraud_claims:                  # fraud the bank missed -> customer reports it
+    report_lag_days: {median: 6, sigma: 0.9}   # lognormal, from first missed fraud txn
+    recovery_rate: 0.25          # share of fraud loss recovered via chargeback
+  disputes:                      # non-fraud customer disputes
+    rate_per_10k_purchases: 4.0
+    min_amount: 10
+    report_lag_days: {median: 12, sigma: 0.8}
+    reasons:                     # reason: [share, customer_win_rate]
+      GOODS_NOT_RECEIVED: [0.30, 0.70]
+      AMOUNT_DIFFERS:     [0.20, 0.60]
+      CANCELLED_RECURRING: [0.20, 0.65]
+      DUPLICATE_CHARGE:   [0.15, 0.90]
+      NOT_AS_DESCRIBED:   [0.15, 0.45]
+    merchant_recovery_rate: 0.85 # customer-won disputes recovered from merchant via chargeback
+    ack_days: {median: 2, sigma: 0.9}           # written acknowledgement (Reg Z: within 30 days)
+    resolve_days:
+      fraud: {median: 4, sigma: 0.7}
+      non_fraud: {median: 24, sigma: 0.40}
+    provisional_credit_days: {median: 4, sigma: 0.45} # Reg E: business days to provisional credit
+  billing_cycle_days: 30         # statement closes on a card-specific day each month
+
+regulatory:                      # verified on consumerfinance.gov - see README for citations
+  reg_z:                         # credit cards, 12 CFR 1026.13
+    notice_window_days: 60       # (b)(1) after first statement reflecting the error
+    ack_days: 30                 # (c)(1)
+    resolve_billing_cycles: 2    # (c)(2) two complete billing cycles ...
+    resolve_cap_days: 90         # (c)(2) ... but in no event later than 90 days
+  reg_e:                         # debit + prepaid cards, 12 CFR 1005.11
+    notice_window_days: 60       # (b)(1)
+    investigate_business_days: 10  # (c)(1)
+    provisional_credit_business_days: 10  # (c)(2)(i)
+    extended_days: 45            # (c)(2) with provisional credit; 90-day (c)(3)(ii) extension NOT used (conservative)
+
+reporting:
+  template_version: "MI-PACK v1.3"
+  status_flow: [DRAFT, CHECKED, APPROVED]
+  targets:                       # RAG thresholds used in the MI pack (green if meets target)
+    pct_within_sla: {target: 0.95, amber: 0.85, higher_is_better: true}
+    pct_reg_within_deadline: {target: 1.0, amber: 0.98, higher_is_better: true}
+    alert_hit_rate: {target: 0.05, amber: 0.03, higher_is_better: true}
+    capacity_utilisation: {target: 0.85, amber: 1.0, higher_is_better: false}
+    backlog_24h_plus: {target: 0, amber: 5, higher_is_better: false}
