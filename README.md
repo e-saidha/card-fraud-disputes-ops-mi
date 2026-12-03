@@ -115,7 +115,7 @@ Full definitions, formulas and grain: **[KPI_DICTIONARY.md](KPI_DICTIONARY.md)**
 Full write-up: **[docs/queue_analysis.md](docs/queue_analysis.md)**. Same alerts and simulated handling times; only queue order or roster changes.
 - **Re-sequence by expected loss (amount × the rule's 2018 hit rate):** SLA 62.8% → 74.6%; median wait on genuine fraud 1.6h → 0.5h; preventable loss (real fraud transactions on the card between alert and block) $5,676 → $5,388. Trade-off: the p95 wait for low-risk alerts rises from 23h to 35h.
 - **An ageing guard was tested and rejected:** under a sustained backlog it reverts to FIFO.
-- **Capacity:** the gap is weekend-evening and overnight coverage. Adding a weekend late shift and a night shift (21 vs 12 analyst-shifts/week) reaches ~100% SLA; a second weekday analyst alone reaches 94.6%. Once capacity is adequate, FIFO matches or beats risk order.
+- **Capacity:** the gap is weekend-evening and overnight coverage. Adding a weekend late shift and a night shift (21 vs 12 analyst-shifts/week) reaches ~100% SLA; the weekend late shift plus a second weekday analyst (no night shift) reaches 94.6%. Once capacity is adequate, FIFO matches or beats risk order.
 
 ## 10. How to run
 ```bash
